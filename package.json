@@ -1,0 +1,15 @@
+{
+  "name": "virtual-ecu",
+  "version": "0.1.0-experimental",
+  "private": true,
+  "description": "VirtualECU browser-based engine simulation and calibration lab",
+  "scripts": {
+    "test": "npm run test:unit && npm run test:python && npm run test:e2e",
+    "test:unit": "node --test tests/test_pavi_bus.cjs",
+    "test:python": "python -m unittest discover -s tests -p test_*.py",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

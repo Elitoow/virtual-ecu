@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>VirtualECU | PAVI Lab</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    body{min-height:100vh;padding:24px;background:radial-gradient(circle at 50% 0,#20262f,#07080a 52%)}
+    main{max-width:1080px;margin:32px auto}.hero{padding:34px;border:1px solid var(--line);border-radius:16px;background:#0e1116}
+    h1{font-size:clamp(30px,5vw,56px);margin:0 0 8px}h1 span{color:var(--red2)}.tag{color:var(--muted);letter-spacing:2px;font-size:12px}
+    p{color:#aeb6c1;line-height:1.6}.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}.card{padding:18px;border:1px solid var(--line);border-radius:12px;background:#0e1116}.notice{margin-top:14px;border-left:4px solid var(--amber);padding:14px;background:#17150f;color:#e4d5ae}
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="tag">PAVI LAB • EXPERIMENTAL SOFTWARE</div>
+      <h1>Virtual<span>ECU</span></h1>
+      <p>A browser-based virtual engine and ECU-interface experiment. Explore a local simulation, virtual telemetry and calibration-map editing.</p>
+      <div class="links">
+        <a class="btn" href="lab.html">Open integrated lab</a>
+        <a class="btn ghost" href="simulator.html">Open simulator</a>
+        <a class="btn ghost" href="tune.html">Open Tune editor</a>
+      </div>
+    </section>
+    <section class="cards">
+      <article class="card"><h2>Virtual model</h2><p>Six configurable vehicle profiles and browser-generated RPM, load and sensor telemetry.</p></article>
+      <article class="card"><h2>Calibration UI</h2><p>Fuel and ignition tables, configuration controls and a live virtual datalog chart.</p></article>
+      <article class="card"><h2>Procedural audio</h2><p>Optional Web Audio synthesis generated locally by the application. No audio dataset is required.</p></article>
+    </section>
+    <aside class="notice"><strong>Experimental model.</strong> It is not ECU firmware and has not been validated against a real engine, vehicle or dynamometer. Do not connect hardware.</aside>
+  </main>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VirtualECU Simulator</title>
+<link rel="stylesheet" href="common.css">
+<style>
+body{min-height:100vh;padding:12px;background:radial-gradient(circle at 50% 0,#20262f,#07080a 48%)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.top h1{font-size:20px;margin:0}.top h1 i{font-style:normal;color:var(--red2)}
+.layout{display:grid;grid-template-columns:1.08fr .92fr;gap:10px}.box{padding:13px}
+.profilebar{display:grid;grid-template-columns:1fr auto 150px;gap:8px;align-items:center;margin-bottom:10px}
+select{background:#11151b;color:#fff;border:1px solid #3a424d;border-radius:8px;padding:9px}
+.cluster{height:210px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.big{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.big .num{font-size:59px;font-weight:950;letter-spacing:-4px}.big .cap{color:var(--muted);font-size:10px;letter-spacing:2px}
+.telemetry{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}.mini{padding:8px;border:1px solid var(--line);border-radius:8px;background:#0e1116}.mini small{display:block;color:var(--muted);font-size:8px}.mini b{display:block;margin-top:5px;font-size:16px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}.control{padding:11px}.control h3{font-size:11px;margin:0 0 10px;letter-spacing:.5px}
+.slider{margin:10px 0}.slider label{display:flex;justify-content:space-between;font-size:10px;color:#9aa4b1;margin-bottom:5px}.slider input{width:100%}
+.pedals{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.pedal{height:72px;border:1px solid #3a424d;background:#13171d;border-radius:9px;color:#cbd1d9;font-weight:900;font-size:10px}.pedal.active{background:linear-gradient(#b92330,#641017);border-color:#df3441}
+.gears{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.gear{height:36px;border:1px solid #38414d;background:#11151a;border-radius:7px;color:#aeb6c1;font-weight:900}.gear.active{background:#eceff3;color:#111;border-color:#fff}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.state{font-size:10px;color:var(--muted);line-height:1.5}
+.kbd{margin-top:8px;padding:8px;border:1px dashed #39414b;border-radius:7px;color:#8e98a7;font-size:9px;line-height:1.5}
+.warning{color:#ffc46a}.feature{display:grid;grid-template-columns:1fr 1fr;gap:7px}.feature label{font-size:10px;color:#a5aeba}
+.audio{display:flex;align-items:center;gap:7px}.audio input{width:90px}.profileinfo{font-size:9px;color:#8d97a4;line-height:1.5;margin-top:7px}
+.tcbar{height:6px;background:#242a32;border-radius:4px;overflow:hidden;margin-top:5px}.tcbar span{display:block;height:100%;background:var(--amber);width:0}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><h1>VIRTUALECU SIMULATOR</h1><div class="badge"><span class="dot"></span>simulação virtual • áudio procedural</div></header>
+<div class="layout">
+<section class="box panel">
+  <div class="profilebar">
+    <select id="profile"></select>
+    <button class="btn green" id="soundEnable">ATIVAR SOM PROCEDURAL</button>
+    <div class="audio"><span style="font-size:9px;color:var(--muted)">VOL.</span><input id="volume" type="range" min="0" max="100" value="55"></div>
+  </div>
+  <div class="profileinfo" id="profileInfo"></div>
+  <div class="cluster">
+    <div class="big"><div class="num" id="rpm">0000</div><div class="cap">RPM</div></div>
+    <div class="big"><div class="num" id="speed">0</div><div class="cap">KM/H</div></div>
+  </div>
+  <div class="telemetry">
+    <div class="mini"><small>BOOST</small><b id="boost">0.00 bar</b></div>
+    <div class="mini"><small>LAMBDA</small><b id="lambda">1.00 λ</b></div>
+    <div class="mini"><small>TORQUE</small><b id="torque">0 Nm</b></div>
+    <div class="mini"><small>POTÊNCIA</small><b id="power">0 cv</b></div>
+    <div class="mini"><small>ÓLEO</small><b id="oil">0.0 bar</b></div>
+    <div class="mini"><small>TEMP. MOTOR</small><b id="ect">25 °C</b></div>
+    <div class="mini"><small>PATINAÇÃO</small><b id="slip">0%</b><div class="tcbar"><span id="tcbar"></span></div></div>
+    <div class="mini"><small>MARCHA / ESTADO</small><b><span id="gearOut">N</span> • <span id="engineState">OFF</span></b></div>
+  </div>
+</section>
+
+<section class="controls">
+  <div class="control panel">
+    <h3>PEDAIS</h3>
+    <div class="pedals">
+      <button class="pedal" id="clutchBtn">EMBREAGEM</button>
+      <button class="pedal" id="brakeBtn">FREIO</button>
+      <button class="pedal" id="throttleBtn">ACELERADOR</button>
+    </div>
+    <div class="slider"><label><span>Acelerador</span><b id="throttleOut">0%</b></label><input id="throttle" type="range" min="0" max="100" value="0"></div>
+    <div class="slider"><label><span>Freio</span><b id="brakeOut">0%</b></label><input id="brake" type="range" min="0" max="100" value="0"></div>
+  </div>
+
+  <div class="control panel">
+    <h3>CÂMBIO E PARTIDA</h3>
+    <div class="gears" id="gears"></div>
+    <div class="actions"><button class="btn green" id="ignition">IGNIÇÃO</button><button class="btn" id="starter">PARTIDA</button><button class="btn ghost" id="reset">RESET</button></div>
+    <div class="slider"><label><span>Carga da pista</span><b id="loadOut">20%</b></label><input id="roadLoad" type="range" min="0" max="100" value="20"></div>
+  </div>
+
+  <div class="control panel">
+    <h3>ESTRATÉGIAS</h3>
+    <div class="feature">
+      <label><input id="launchEnabled" type="checkbox" checked> Launch</label>
+      <label><input id="flatShiftEnabled" type="checkbox" checked> Flat shift</label>
+      <label><input id="tractionEnabled" type="checkbox" checked> Tração</label>
+      <label><input id="boostByGearEnabled" type="checkbox" checked> Boost/marcha</label>
+    </div>
+    <div class="slider"><label><span>Aderência</span><b id="gripOut">100%</b></label><input id="grip" type="range" min="25" max="100" value="100"></div>
+    <div class="slider"><label><span>Temperatura ambiente</span><b id="ambientOut">25 °C</b></label><input id="ambient" type="range" min="0" max="50" value="25"></div>
+  </div>
+
+  <div class="control panel">
+    <h3>FALHAS E ESTADO</h3>
+    <label style="font-size:10px;color:#9aa4b1"><input id="syncFault" type="checkbox"> Perda de sincronismo</label><br><br>
+    <label style="font-size:10px;color:#9aa4b1"><input id="oilFault" type="checkbox"> Falha de pressão de óleo</label>
+    <div class="state" id="stateText"></div>
+    <div class="kbd">Teclado: <b>↑/↓</b> acelerador, <b>Espaço</b> freio, <b>C</b> embreagem, <b>A/Z</b> marcha, <b>I</b> ignição, <b>S</b> partida.</div>
+  </div>
+</section>
+</div>
+<script src="pavi_bus.js"></script>
+<script src="vehicle_profiles.js"></script>
+<script src="audio_engine.js"></script>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const audio=new PaviEngineAudio();
+let config={
+ rpmLimit:7000,boostTarget:.8,fanOn:92,oilMin:1.2,lambdaTarget:.88,fuelTrim:0,timingTrim:0,
+ launchRpm:4300,flatShiftCutMs:180,tractionSlipTarget:8,tractionStrength:62,
+ boostByGear:[.45,.62,.78,.90,1,1],rpmAxis:[800,1200,1600,2000,2500,3000,3500,4000,4500,5000,5500,6000,6500,7000,7500,8000],
+ loadAxis:[25,35,45,55,65,75,85,95,105,115,125,135,145,160,180,200],
+ fuelMap:null,ignMap:null
+};
+function defaultFuel(){return config.loadAxis.map((k,y)=>config.rpmAxis.map((r,x)=>Math.round((43+x*2.15+y*2.65)*10)/10))}
+function defaultIgn(){return config.loadAxis.map((k,y)=>config.rpmAxis.map((r,x)=>Math.round((34-x*.74-y*.82)*10)/10))}
+config.fuelMap=defaultFuel();config.ignMap=defaultIgn();
+
+let profile=PaviVehicleProfiles.clone('hatch16na');
+let st={ignition:false,engineOn:false,starter:false,clutch:false,gear:0,throttle:0,brake:0,rpm:0,speed:0,wheelSpeed:0,boost:-.45,lambda:1,oil:0,ect:25,iat:25,fuel:3,battery:12.4,inj:0,timing:0,sync:true,fan:false,mode:'STREET',torqueNm:0,powerCv:0,slipPct:0,tractionCut:0,knock:0,launch:false,flatShift:false};
+let last=performance.now(),starterTimer=0,shiftCutTimer=0,clutchWas=false,lastGear=0,lastThrottle=0;
+
+Object.values(PaviVehicleProfiles.all).forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;$('profile').appendChild(o)});
+$('profile').onchange=()=>selectProfile($('profile').value);
+function selectProfile(id){
+ profile=PaviVehicleProfiles.clone(id);
+ config.rpmLimit=profile.redlineRpm;
+ config.boostTarget=profile.baseBoostBar;
+ resetState(false);
+ if(audio.enabled)audio.setProfile(profile);
+ PaviBus.publish('vehicle.profile',{profile});
+ PaviBus.publish('config.update',config);
+ renderProfile();
+}
+function renderProfile(){
+ $('profileInfo').innerHTML=`<b>${profile.name}</b> • ${profile.massKg} kg • ${profile.displacementL.toFixed(1)} L • ${profile.aspiration} • ${profile.drive} • ${profile.gears.length} marchas<br>${profile.reference}`;
+}
+$('soundEnable').onclick=async()=>{
+ if(audio.enabled){
+   audio.disable();
+   $('soundEnable').textContent='ATIVAR SOM PROCEDURAL';
+   $('soundEnable').classList.add('green');
+   return;
+ }
+ try{
+   await audio.enable(profile);
+   audio.setVolume(Number($('volume').value)/100);
+   $('soundEnable').textContent='DESATIVAR SOM';
+   $('soundEnable').classList.remove('green');
+ }catch(err){
+   audio.disable();
+   flash(err.message||'FALHA AO CARREGAR AUDIO');
+ }
+};
+$('volume').oninput=e=>audio.setVolume(Number(e.target.value)/100);
+
+function rebuildGears(){
+ $('gears').innerHTML='';
+ for(let g=0;g<=profile.gears.length;g++){const b=document.createElement('button');b.className='gear';b.textContent=g===0?'N':g;b.onclick=()=>setGear(g);$('gears').appendChild(b)}
+}
+function setGear(g){
+ if(g===st.gear)return;
+ if(st.clutch||st.speed<2||g===0){
+   lastGear=st.gear;st.gear=g;
+   if(st.engineOn&&st.throttle>65&&st.clutch&&$('flatShiftEnabled').checked&&lastGear>0&&g>0){shiftCutTimer=config.flatShiftCutMs/1000;st.flatShift=true}
+   render();
+ }else flash('Pise na embreagem para trocar marcha');
+}
+function flash(msg){$('stateText').innerHTML=`<span class="warning">${msg}</span>`;setTimeout(render,1100)}
+function toggleClutch(v){st.clutch=v??!st.clutch;render()}
+$('clutchBtn').onclick=()=>toggleClutch();$('brakeBtn').onmousedown=()=>{$('brake').value=100};$('brakeBtn').onmouseup=()=>{$('brake').value=0};
+$('throttleBtn').onmousedown=()=>{$('throttle').value=100};$('throttleBtn').onmouseup=()=>{$('throttle').value=0};
+$('ignition').onclick=()=>{st.ignition=!st.ignition;if(!st.ignition)st.engineOn=false;render()};
+$('starter').onclick=()=>{if(st.ignition&&!st.engineOn&&(st.gear===0||st.clutch)){st.starter=true;starterTimer=.85}else flash('Ligue a ignição e use neutro ou embreagem')};
+$('reset').onclick=()=>resetState(true);
+
+function resetState(resetInputs){
+ const ambient=Number($('ambient').value||25);
+ Object.assign(st,{ignition:false,engineOn:false,starter:false,clutch:false,gear:0,throttle:0,brake:0,rpm:0,speed:0,wheelSpeed:0,boost:-.45,lambda:1,oil:0,ect:ambient,iat:ambient,fuel:3,battery:12.4,inj:0,timing:0,sync:true,fan:false,mode:'STREET',torqueNm:0,powerCv:0,slipPct:0,tractionCut:0,knock:0,launch:false,flatShift:false});
+ if(resetInputs){$('throttle').value=0;$('brake').value=0;$('syncFault').checked=false;$('oilFault').checked=false}
+ rebuildGears();render();
+}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function interpAxis(axis,v){
+ if(v<=axis[0])return [0,0,0];for(let i=1;i<axis.length;i++)if(v<=axis[i])return [i-1,i,(v-axis[i-1])/(axis[i]-axis[i-1])];
+ const n=axis.length-1;return [n,n,0]
+}
+function table2d(map,xAxis,yAxis,x,y){
+ const [x0,x1,tx]=interpAxis(xAxis,x),[y0,y1,ty]=interpAxis(yAxis,y);
+ const a=map[y0][x0]*(1-tx)+map[y0][x1]*tx,b=map[y1][x0]*(1-tx)+map[y1][x1]*tx;
+ return a*(1-ty)+b*ty;
+}
+function aeroForce(speedMs){return .5*1.225*profile.dragCd*profile.frontalAreaM2*speedMs*speedMs}
+function rollingForce(){return profile.massKg*9.81*profile.rollingCrr}
+function driveGripLimit(grip){
+ const base=profile.massKg*9.81*grip;
+ return base*(profile.drive==='AWD'?.88:profile.drive==='RWD'?.56:.61)
+}
+function step(dt){
+ st.throttle=Number($('throttle').value);st.brake=Number($('brake').value);
+ const ambient=Number($('ambient').value),roadLoad=Number($('roadLoad').value)/100,grip=Number($('grip').value)/100;
+ if(st.starter){starterTimer-=dt;st.rpm=310+50*Math.sin(performance.now()/55);if(starterTimer<=0){st.starter=false;st.engineOn=true;st.rpm=profile.idleRpm}}
+ if(!st.ignition)st.engineOn=false;
+ if(shiftCutTimer>0){shiftCutTimer-=dt;st.flatShift=true}else st.flatShift=false;
+
+ if(st.engineOn){
+   const idle=profile.idleRpm;
+   const launchCondition=$('launchEnabled').checked&&st.clutch&&st.gear===1&&st.throttle>70&&st.speed<8;
+   st.launch=launchCondition;
+   st.mode=launchCondition?'LAUNCH':st.flatShift?'FLAT SHIFT':st.tractionCut>0?'TRACTION':'STREET';
+
+   const gearRatio=st.gear>0?profile.gears[st.gear-1]*profile.finalDrive:0;
+   const wheelCirc=Math.PI*profile.tireDiameterM;
+   const coupledRpm=gearRatio>0?Math.max(idle,st.speed/3.6/wheelCirc*60*gearRatio):idle;
+
+   let desiredBoost=profile.aspiration==='aspirado'?0:config.boostTarget;
+   if($('boostByGearEnabled').checked&&st.gear>0)desiredBoost*=config.boostByGear[Math.min(config.boostByGear.length-1,st.gear-1)]??1;
+   if(launchCondition)desiredBoost=Math.max(desiredBoost,Math.min(profile.maxBoostBar,.65));
+   const spoolRpm=profile.aspiration.includes('diesel')?1350:2200;
+   const spool=clamp((st.rpm-spoolRpm)/(profile.redlineRpm-spoolRpm),0,1)*st.throttle/100;
+   const boostDemand=Math.min(profile.maxBoostBar,desiredBoost*spool);
+   const boostRate=1.2+(1-profile.turboLag)*3.2;
+   st.boost+=(boostDemand-st.boost)*dt*boostRate;
+   if(st.throttle<4)st.boost+=(-.45-st.boost)*dt*4.6;
+
+   const mapKpa=clamp((st.boost+1)*100,25,200);
+   const ve=table2d(config.fuelMap,config.rpmAxis,config.loadAxis,st.rpm,mapKpa);
+   const ignBase=table2d(config.ignMap,config.rpmAxis,config.loadAxis,st.rpm,mapKpa);
+   const idealVe=55+mapKpa*.22+Math.max(0,1-Math.abs(st.rpm-4200)/5000)*9;
+   const fuelRatio=clamp((ve/idealVe)*(1+config.fuelTrim/100),.55,1.55);
+   st.lambda=clamp(config.lambdaTarget/fuelRatio+.01*Math.sin(performance.now()/160),.68,1.35);
+   st.timing=ignBase+config.timingTrim;
+   const optimum=31-st.throttle*.11-Math.max(0,st.boost)*9-(profile.aspiration.includes('diesel')?7:0);
+   const timingError=st.timing-optimum;
+   const mixtureEff=Math.exp(-Math.pow((st.lambda-(st.throttle>50?.86:1.00))/.22,2));
+   const timingEff=clamp(1-Math.abs(timingError)*.025,.45,1.03);
+   st.knock=clamp((timingError-4)/8+Math.max(0,st.lambda-1.05)*2.2+Math.max(0,st.ect-105)/20,0,1);
+
+   let torqueBase=PaviVehicleProfiles.torqueAt(profile,Math.max(idle,st.rpm));
+   let airMult=profile.aspiration==='aspirado'?1:1+Math.max(0,st.boost)*.78;
+   let throttleMult=.06+Math.pow(st.throttle/100,.78)*.94;
+   let torque=torqueBase*airMult*throttleMult*mixtureEff*timingEff;
+   if(st.knock>.15)torque*=1-st.knock*.35;
+   if(st.flatShift)torque*=.12;
+
+   if(st.gear===0||st.clutch){
+     let freeTarget=idle+st.throttle/100*(config.rpmLimit-idle);
+     if(launchCondition)freeTarget=config.launchRpm;
+     st.rpm+=(freeTarget-st.rpm)*dt*(2.0+st.throttle/70);
+     st.speed=Math.max(0,st.speed-(.24+st.brake*.040)*dt);
+     st.wheelSpeed=st.speed;
+     st.slipPct=0;st.tractionCut=0;
+   }else{
+     const wheelRadius=profile.tireDiameterM/2;
+     const driveForce=torque*gearRatio*profile.drivetrainEfficiency/wheelRadius;
+     const gripLimit=driveGripLimit(grip);
+     st.slipPct=clamp((driveForce/gripLimit-1)*42,0,85);
+     st.tractionCut=0;
+     if($('tractionEnabled').checked&&st.slipPct>config.tractionSlipTarget){
+       st.tractionCut=clamp((st.slipPct-config.tractionSlipTarget)/30*config.tractionStrength/100,0,.78);
+       torque*=1-st.tractionCut;
+     }
+     const finalDriveForce=torque*gearRatio*profile.drivetrainEfficiency/wheelRadius;
+     const speedMs=st.speed/3.6;
+     const resist=aeroForce(speedMs)+rollingForce()*(1+roadLoad*1.8)+st.brake/100*profile.massKg*10.5;
+     const accel=(finalDriveForce-resist)/profile.massKg;
+     st.speed=clamp(st.speed+accel*dt*3.6,0,300);
+     const newCoupled=Math.max(idle,st.speed/3.6/wheelCirc*60*gearRatio);
+     const slipRpm=newCoupled*(1+st.slipPct/100);
+     st.rpm+=(slipRpm-st.rpm)*dt*(st.tractionCut>.1?5:8);
+     st.wheelSpeed=st.speed*(1+st.slipPct/100);
+     if(st.speed<1&&st.throttle<7){st.rpm-=750*dt;if(st.rpm<450)st.engineOn=false}
+   }
+
+   if(st.rpm>=config.rpmLimit){st.rpm=config.rpmLimit-90+Math.random()*120;torque*=.08}
+   st.rpm=clamp(st.rpm,0,config.rpmLimit+220);
+   st.torqueNm=Math.max(0,torque);
+   st.powerCv=st.torqueNm*st.rpm/7023.5;
+   st.inj=1.2+ve/18*Math.max(.15,st.throttle/100)*(1+Math.max(0,st.boost)*.55);
+   st.oil=$('oilFault').checked?clamp(.42+st.rpm/13000,0,1.0):clamp(.58+st.rpm/1700-(st.ect-90)*.006,.35,5.6);
+   const heat=(st.throttle/100*.13+roadLoad*.045+Math.max(0,1-mixtureEff)*.08+Math.max(0,-timingError)*.004)-(st.ect-ambient)*.0025-(st.fan?.12:0);
+   st.ect=clamp(st.ect+heat*dt*6,ambient,132);st.iat=ambient+Math.max(0,st.boost)*18;
+   st.fan=st.ect>=config.fanOn;st.fuel=3+Math.max(0,st.boost)*.5;st.battery=13.8;
+ }else{
+   st.launch=false;st.flatShift=false;st.mode='STREET';st.torqueNm=0;st.powerCv=0;st.slipPct=0;st.tractionCut=0;
+   st.rpm=Math.max(0,st.rpm-950*dt);st.speed=Math.max(0,st.speed-(.22+st.brake*.045)*dt);
+   st.boost+=(-.45-st.boost)*dt*3;st.lambda=1;st.oil=0;st.inj=0;st.timing=0;st.battery=st.ignition?12.2:12.5;
+   st.ect+=(ambient-st.ect)*dt*.015;st.iat=ambient;st.fan=false;
+ }
+ st.sync=!$('syncFault').checked;
+ if(!st.sync){st.inj=0;st.timing=0;st.torqueNm=0;st.powerCv=0}
+ if(audio.enabled)audio.update(st,profile);
+ publish();render();
+ lastThrottle=st.throttle;clutchWas=st.clutch;
+}
+function publish(){PaviBus.publish('telemetry',{...st,tps:st.throttle,gear:st.gear===0?'N':String(st.gear),vehicleId:profile.id,vehicleName:profile.name,profile})}
+function render(){
+ $('rpm').textContent=String(Math.round(st.rpm)).padStart(4,'0');$('speed').textContent=Math.round(st.speed);$('boost').textContent=st.boost.toFixed(2)+' bar';$('lambda').textContent=st.lambda.toFixed(2)+' λ';
+ $('torque').textContent=Math.round(st.torqueNm)+' Nm';$('power').textContent=Math.round(st.powerCv)+' cv';$('oil').textContent=st.oil.toFixed(1)+' bar';$('ect').textContent=Math.round(st.ect)+' °C';$('slip').textContent=st.slipPct.toFixed(1)+'%';$('tcbar').style.width=Math.min(100,st.tractionCut*130)+'%';
+ $('gearOut').textContent=st.gear===0?'N':st.gear;$('engineState').textContent=st.starter?'PARTIDA':st.engineOn?st.mode:'OFF';
+ $('throttleOut').textContent=Math.round(st.throttle)+'%';$('brakeOut').textContent=Math.round(st.brake)+'%';$('loadOut').textContent=$('roadLoad').value+'%';$('gripOut').textContent=$('grip').value+'%';$('ambientOut').textContent=$('ambient').value+' °C';
+ $('clutchBtn').classList.toggle('active',st.clutch);$('brakeBtn').classList.toggle('active',st.brake>5);$('throttleBtn').classList.toggle('active',st.throttle>5);$('ignition').classList.toggle('red',st.ignition);
+ [...$('gears').children].forEach((b,i)=>b.classList.toggle('active',i===st.gear));
+ $('stateText').innerHTML=`Ignição: <b>${st.ignition?'ON':'OFF'}</b><br>Motor: <b>${st.engineOn?'ON':'OFF'}</b><br>Embreagem: <b>${st.clutch?'PRESSIONADA':'SOLTA'}</b><br>Tração: <b>${st.tractionCut>0?(st.tractionCut*100).toFixed(0)+'% corte':'livre'}</b><br>Knock virtual: <b>${(st.knock*100).toFixed(0)}%</b>`;
+}
+PaviBus.subscribe(m=>{
+ if(m.type==='config.update'){
+   config={...config,...m.payload};
+   if(!config.fuelMap)config.fuelMap=defaultFuel();if(!config.ignMap)config.ignMap=defaultIgn();
+   render();
+ }
+ if(m.type==='state.request'){PaviBus.publish('config.update',config);PaviBus.publish('vehicle.profile',{profile});publish()}
+});
+document.addEventListener('keydown',e=>{
+ if(e.repeat)return;
+ if(e.key==='ArrowUp')$('throttle').value=Math.min(100,Number($('throttle').value)+10);
+ if(e.key==='ArrowDown')$('throttle').value=Math.max(0,Number($('throttle').value)-10);
+ if(e.code==='Space'){$('brake').value=100;e.preventDefault()}
+ if(e.key.toLowerCase()==='c')toggleClutch(true);
+ if(e.key.toLowerCase()==='a')setGear(Math.max(0,st.gear-1));
+ if(e.key.toLowerCase()==='z')setGear(Math.min(profile.gears.length,st.gear+1));
+ if(e.key.toLowerCase()==='i')$('ignition').click();
+ if(e.key.toLowerCase()==='s')$('starter').click();
+});
+document.addEventListener('keyup',e=>{if(e.code==='Space')$('brake').value=0;if(e.key.toLowerCase()==='c')toggleClutch(false)});
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);requestAnimationFrame(loop)}
+$('profile').value=profile.id;resetState(false);renderProfile();PaviBus.publish('vehicle.profile',{profile});PaviBus.publish('simulator.ready',{});requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
+

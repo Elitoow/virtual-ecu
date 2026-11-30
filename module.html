@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>VirtualECU Dashboard</title>
+<link rel="stylesheet" href="common.css">
+<style>
+html,body{height:100%;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;background:#030405}
+#scale{width:800px;height:480px;transform-origin:center center}
+#ecu{width:800px;height:480px;position:relative;overflow:hidden;border:1px solid #303741;
+background:radial-gradient(circle at 52% 30%,#232832 0,#0d1015 43%,#07080a 80%);box-shadow:0 30px 90px #000}
+.top{height:44px;display:flex;align-items:center;border-bottom:1px solid var(--line);padding:0 14px;background:linear-gradient(#181c22,#0d0f13)}
+.logo{width:210px;font-size:24px;font-weight:950}.logo i{font-style:normal;color:var(--red2)}
+.title{flex:1;text-align:center;font-size:12px;font-weight:900;letter-spacing:1.5px}
+.conn{width:210px;text-align:right;font-size:10px;color:var(--muted)}
+.shift{position:absolute;top:48px;left:78px;right:12px;height:7px;display:grid;grid-template-columns:repeat(16,1fr);gap:3px}
+.shift b{background:#272d35;border-radius:2px}.shift b.on.g{background:var(--green);box-shadow:0 0 8px var(--green)}
+.shift b.on.a{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.shift b.on.r{background:var(--red2);box-shadow:0 0 9px var(--red2)}
+.body{height:436px;display:flex}
+.nav{width:68px;border-right:1px solid var(--line);padding:17px 6px 8px;display:flex;flex-direction:column;gap:7px;background:#090b0e}
+.nav button{height:61px;border:1px solid transparent;border-radius:9px;background:transparent;color:#77818f;font-size:9px;font-weight:900}
+.nav button span{display:block;font-size:20px;margin-bottom:5px}.nav button.active{color:#fff;border-color:#39414c;background:linear-gradient(#252a31,#16191e);box-shadow:inset 3px 0 var(--red2)}
+.content{flex:1;padding:18px 10px 8px}.page{height:100%;display:none}.page.active{display:block}
+.dash{height:100%;display:grid;grid-template-columns:170px 1fr 170px;gap:9px}
+.side{display:grid;grid-template-rows:repeat(3,1fr);gap:9px;padding-top:8px}
+.card{position:relative;overflow:hidden;padding:10px 11px;background:linear-gradient(145deg,#1c2027,#101217);border:1px solid #303743;border-radius:12px}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#4b5460}.card.critical:before{background:var(--red2)}
+.label{font-size:9px;color:#929ca9;font-weight:900;letter-spacing:1px}.value{font-size:31px;font-weight:950;margin-top:5px;letter-spacing:-1px}.unit{font-size:10px;color:#aeb6c0}
+.foot{position:absolute;bottom:8px;left:11px;right:11px;display:flex;justify-content:space-between;font-size:9px;color:#7e8794}
+.center{position:relative}.gauge{height:286px;position:relative}.gauge svg{width:100%;height:100%}
+.arc0{fill:none;stroke:#232932;stroke-width:18;stroke-linecap:round}.arc1{fill:none;stroke:url(#grad);stroke-width:18;stroke-linecap:round;filter:url(#glow)}
+.rpm{position:absolute;left:0;right:0;top:104px;text-align:center;font-size:72px;font-weight:950;letter-spacing:-5px}
+.rpmcap{position:absolute;left:0;right:0;top:177px;text-align:center;font-size:11px;color:#87919e;letter-spacing:2px}
+.gear{position:absolute;right:35px;top:162px;font-size:48px;font-weight:950}.gearcap{position:absolute;right:36px;top:210px;font-size:8px;color:#77818f}
+.mode{position:absolute;left:35px;top:199px;border:1px solid #3c4551;border-radius:14px;padding:5px 9px;font-size:9px;font-weight:900}
+.bottom{position:absolute;left:0;right:0;bottom:0;height:90px;display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.mini{border:1px solid #303743;background:#12151a;border-radius:9px;padding:9px;text-align:center}.mini .value{font-size:20px}.mini .label{font-size:8px}
+.ok{color:var(--green)}.bad{color:var(--red2)}
+.section{display:flex;justify-content:space-between;align-items:center;height:34px;margin-bottom:8px}.section h2{margin:0;font-size:15px}.section small{color:var(--muted)}
+.sensorgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.sensor{height:96px;padding:11px;border:1px solid #303743;background:#12151a;border-radius:10px}.sensor .value{font-size:27px}
+.alerts{display:flex;flex-direction:column;gap:9px}.alert{height:70px;border:1px solid #5e2c34;background:#211216;border-radius:10px;padding:12px;display:grid;grid-template-columns:50px 1fr;align-items:center}.alert .ico{font-size:28px;text-align:center}.alert h3{margin:0 0 5px;font-size:13px}.alert p{margin:0;font-size:10px;color:#a08f94}
+.empty{height:310px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#7e8794}.empty b{font-size:58px;color:var(--green)}
+.setupgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.setup{padding:14px}.setup h3{font-size:12px;margin:0 0 12px}.row{display:flex;justify-content:space-between;border-bottom:1px solid #262c34;padding:9px 0;font-size:10px}.row span{color:#8f99a8}
+.overlay{display:none;position:absolute;inset:0;z-index:20;background:rgba(3,4,5,.88);align-items:center;justify-content:center}.overlay.show{display:flex}
+.warning{width:500px;border:2px solid var(--red2);border-radius:15px;background:linear-gradient(145deg,#281217,#120c0e);padding:24px;text-align:center;box-shadow:0 0 40px rgba(239,51,64,.35)}
+.warning h1{font-size:24px;margin:10px}.warning p{color:#c7b0b4;font-size:11px}
+</style>
+</head>
+<body>
+<div id="scale"><div id="ecu">
+<header class="top"><div class="logo">VIRTUAL ECU</div><div class="title" id="pageTitle">DASHBOARD</div><div class="conn" id="connection">AGUARDANDO SIMULADOR</div></header>
+<div class="shift" id="shift"></div>
+<div class="body">
+<nav class="nav">
+<button class="active" data-page="dash"><span>◉</span>DASH</button>
+<button data-page="sensors"><span>⌁</span>SENSORES</button>
+<button data-page="alerts"><span>!</span>ALERTAS</button>
+<button data-page="setup"><span>≡</span>SETUP</button>
+</nav>
+<main class="content">
+<section class="page active" id="p-dash"><div class="dash">
+<div class="side">
+<div class="card"><div class="label">MAP / BOOST</div><div class="value"><span id="boost">0.00</span><span class="unit">bar</span></div><div class="foot"><span>ALVO</span><b id="boostTarget">0.80</b></div></div>
+<div class="card"><div class="label">LAMBDA</div><div class="value"><span id="lambda">1.00</span><span class="unit">λ</span></div><div class="foot"><span>ALVO</span><b id="lambdaTarget">0.88</b></div></div>
+<div class="card"><div class="label">TPS</div><div class="value"><span id="tps">0</span><span class="unit">%</span></div><div class="foot"><span>PEDAL</span><b id="pedalState">FECHADO</b></div></div>
+</div>
+<div class="center">
+<div class="gauge">
+<svg viewBox="0 0 348 286"><defs><linearGradient id="grad"><stop offset="0" stop-color="#31d17c"/><stop offset=".68" stop-color="#ffb020"/><stop offset="1" stop-color="#ef3340"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<path class="arc0" pathLength="100" d="M35,235 A150,150 0 1 1 313,235"/><path id="arc" class="arc1" pathLength="100" stroke-dasharray="0 100" d="M35,235 A150,150 0 1 1 313,235"/></svg>
+<div class="rpm" id="rpm">0000</div><div class="rpmcap">RPM</div><div class="mode" id="mode">STREET</div><div class="gear" id="gear">N</div><div class="gearcap">MARCHA</div>
+</div>
+<div class="bottom">
+<div class="mini"><div class="label">INJEÇÃO</div><div class="value"><span id="inj">0.0</span><span class="unit">ms</span></div></div>
+<div class="mini"><div class="label">PONTO</div><div class="value"><span id="timing">0.0</span><span class="unit">°</span></div></div>
+<div class="mini"><div class="label">BATERIA</div><div class="value"><span id="battery">13.8</span><span class="unit">V</span></div></div>
+<div class="mini"><div class="label">VELOC.</div><div class="value"><span id="speed">0</span><span class="unit">km/h</span></div></div>
+<div class="mini"><div class="label">SYNC</div><div class="value ok" id="sync">OK</div></div>
+</div>
+</div>
+<div class="side">
+<div class="card" id="ectCard"><div class="label">TEMP. MOTOR</div><div class="value"><span id="ect">25</span><span class="unit">°C</span></div><div class="foot"><span>VENTOINHA</span><b id="fan">OFF</b></div></div>
+<div class="card" id="oilCard"><div class="label">PRESSÃO ÓLEO</div><div class="value"><span id="oil">0.0</span><span class="unit">bar</span></div><div class="foot"><span>MÍNIMO</span><b id="oilMin">1.2</b></div></div>
+<div class="card"><div class="label">EMBREAGEM / FREIO</div><div class="value"><span id="pedals">—</span></div><div class="foot"><span>ESTADO</span><b id="driveState">PARADO</b></div></div>
+</div>
+</div></section>
+
+<section class="page" id="p-sensors"><div class="section"><h2>SENSORES</h2><small>telemetria virtual</small></div><div class="sensorgrid" id="sensorGrid"></div></section>
+<section class="page" id="p-alerts"><div class="section"><h2>ALERTAS E PROTEÇÕES</h2><small id="alertCount">0 ativos</small></div><div id="alertList"></div></section>
+<section class="page" id="p-setup"><div class="section"><h2>CONFIGURAÇÃO RESUMIDA</h2><small>alterações pelo editor Tune</small></div><div class="setupgrid">
+<div class="setup panel"><h3>MOTOR / VEÍCULO</h3><div class="row"><span>Perfil</span><b id="setupVehicle">genérico</b></div><div class="row"><span>Estratégia</span><b>Speed Density</b></div><div class="row"><span>Injeção</span><b>Sequencial</b></div><div class="row"><span>Ignição</span><b>Sequencial</b></div></div>
+<div class="setup panel"><h3>LIMITES ATIVOS</h3><div class="row"><span>RPM</span><b id="setupRpm">7000</b></div><div class="row"><span>Boost</span><b id="setupBoost">0.80 bar</b></div><div class="row"><span>Ventoinha</span><b id="setupFan">92 °C</b></div><div class="row"><span>Óleo mínimo</span><b id="setupOil">1.2 bar</b></div></div>
+</div></section>
+</main></div>
+<div class="overlay" id="overlay"><div class="warning"><div style="font-size:48px">⚠</div><h1 id="warningTitle">ALERTA CRÍTICO</h1><div id="warningReading" style="font-size:17px;font-weight:900"></div><p>Proteção virtual ativa. Reconhecer o alerta não remove a condição.</p><button class="btn red" id="ack">RECONHECER</button></div></div>
+</div></div>
+<script src="pavi_bus.js"></script>
+<script>
+(() => {
+const $=id=>document.getElementById(id);
+let telemetry={rpm:0,boost:0,tps:0,lambda:1,ect:25,oil:0,fuel:3,iat:25,inj:0,timing:0,battery:13.8,gear:'N',speed:0,sync:true,fan:false,clutch:false,brake:0,engineOn:false,mode:'STREET',vehicleName:'genérico',powerCv:0,torqueNm:0,slipPct:0,knock:0};
+let config={rpmLimit:7000,boostTarget:.8,fanOn:92,oilMin:1.2,lambdaTarget:.88};
+let alerts=[],last=0,overlayKey='';
+function fit(){document.querySelector('#scale').style.transform=`scale(${Math.min(innerWidth/800,innerHeight/480)})`}addEventListener('resize',fit);fit();
+for(let i=0;i<16;i++){const b=document.createElement('b');b.className=i<9?'g':i<13?'a':'r';$('shift').appendChild(b)}
+document.querySelectorAll('.nav button').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='p-'+btn.dataset.page));$('pageTitle').textContent=btn.textContent.trim()});
+const defs=[['RPM','rpm','rpm'],['MAP','boost','bar'],['TPS','tps','%'],['Lambda','lambda','λ'],['Temp. motor','ect','°C'],['Pressão óleo','oil','bar'],['Combustível','fuel','bar'],['Temp. ar','iat','°C'],['Injeção','inj','ms'],['Ponto','timing','°'],['Velocidade','speed','km/h'],['Sincronismo','sync','']];
+defs.forEach((d,i)=>{const el=document.createElement('div');el.className='sensor';el.innerHTML=`<div class="label">${d[0]}</div><div class="value"><span id="s${i}">--</span> <span class="unit">${d[2]}</span></div>`;$('sensorGrid').appendChild(el)});
+function format(key,v){if(['boost','lambda','oil','fuel','inj','timing'].includes(key))return Number(v).toFixed(key==='lambda'?2:1);if(key==='sync')return v?'OK':'FALHA';return Math.round(v)}
+function render(){
+ const t=telemetry,c=config;
+ $('rpm').textContent=String(Math.round(t.rpm)).padStart(4,'0');$('boost').textContent=Number(t.boost).toFixed(2);$('boostTarget').textContent=c.boostTarget.toFixed(2);
+ $('lambda').textContent=Number(t.lambda).toFixed(2);$('lambdaTarget').textContent=c.lambdaTarget.toFixed(2);$('tps').textContent=Math.round(t.tps);
+ $('pedalState').textContent=t.tps<3?'FECHADO':t.tps<50?'PARCIAL':'FUNDO';$('inj').textContent=Number(t.inj).toFixed(1);$('timing').textContent=Number(t.timing).toFixed(1);
+ $('battery').textContent=Number(t.battery).toFixed(1);$('speed').textContent=Math.round(t.speed);$('gear').textContent=t.gear;$('sync').textContent=t.sync?'OK':'FALHA';$('sync').className='value '+(t.sync?'ok':'bad');
+ $('ect').textContent=Math.round(t.ect);$('oil').textContent=Number(t.oil).toFixed(1);$('oilMin').textContent=c.oilMin.toFixed(1);$('fan').textContent=t.fan?'ON':'OFF';
+ $('pedals').textContent=(t.clutch?'C':'—')+' / '+(t.brake>5?'F':'—');$('driveState').textContent=!t.engineOn?'DESLIGADO':t.clutch?'DESEMBREADO':t.brake>5?'FREANDO':'EM MOVIMENTO';
+ $('mode').textContent=t.mode||'STREET';$('connection').textContent=Date.now()-last<1000?'SIMULADOR CONECTADO':'AGUARDANDO SIMULADOR';
+ $('arc').setAttribute('stroke-dasharray',`${Math.min(100,t.rpm/c.rpmLimit*100)} 100`);
+ [...$('shift').children].forEach((b,i)=>b.classList.toggle('on',t.rpm/c.rpmLimit>(i+1)/16));
+ $('oilCard').classList.toggle('critical',t.engineOn&&t.rpm>1500&&t.oil<c.oilMin);$('ectCard').classList.toggle('critical',t.ect>112);
+ defs.forEach((d,i)=>$('s'+i).textContent=format(d[1],t[d[1]]));
+ $('setupRpm').textContent=c.rpmLimit;$('setupBoost').textContent=c.boostTarget.toFixed(2)+' bar';$('setupFan').textContent=c.fanOn+' °C';$('setupOil').textContent=c.oilMin.toFixed(1)+' bar';if($('setupVehicle'))$('setupVehicle').textContent=t.vehicleName||'genérico';
+ renderAlerts();
+}
+function renderAlerts(){
+ alerts=[];
+ if(!telemetry.sync&&telemetry.engineOn)alerts.push(['PERDA DE SINCRONISMO','Injeção e ignição virtualmente canceladas']);
+ if(telemetry.engineOn&&telemetry.rpm>1500&&telemetry.oil<config.oilMin)alerts.push(['PRESSÃO DE ÓLEO CRÍTICA',`${telemetry.oil.toFixed(1)} bar a ${Math.round(telemetry.rpm)} rpm`]);
+ if(telemetry.ect>112)alerts.push(['TEMPERATURA CRÍTICA',`${Math.round(telemetry.ect)} °C`]);
+ $('alertCount').textContent=alerts.length+' ativo'+(alerts.length===1?'':'s');
+ $('alertList').innerHTML=alerts.length?'<div class="alerts">'+alerts.map(a=>`<div class="alert"><div class="ico">⚠</div><div><h3>${a[0]}</h3><p>${a[1]}</p></div></div>`).join('')+'</div>':'<div class="empty"><b>✓</b><strong>NENHUM ALERTA ATIVO</strong></div>';
+ const key=alerts[0]?.join('|')||'';
+ if(key&&key!==overlayKey){overlayKey=key;$('warningTitle').textContent=alerts[0][0];$('warningReading').textContent=alerts[0][1];$('overlay').classList.add('show')}
+ if(!key)overlayKey='';
+}
+$('ack').onclick=()=>$('overlay').classList.remove('show');
+PaviBus.subscribe(m=>{if(m.type==='telemetry'){telemetry={...telemetry,...m.payload};last=Date.now();render()}if(m.type==='config.update'){config={...config,...m.payload};render()}if(m.type==='state.request')PaviBus.publish('module.state',{telemetry,config})});
+setInterval(()=>{if(Date.now()-last>1200)render()},300);PaviBus.requestState();render();
+})();
+</script>
+</body>
+</html>
+
+

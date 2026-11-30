@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VirtualECU Tune Editor</title><link rel="stylesheet" href="common.css">
+<style>
+html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;background:#0a0c10}
+.top{height:50px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid var(--line);background:#11151b}
+.logo{font-size:20px;font-weight:950;width:220px}.logo i{font-style:normal;color:var(--red2)}.project{flex:1;text-align:center;font-size:11px;color:#aab3bf}.live{width:280px;text-align:right}
+.toolbar{height:42px;display:flex;gap:7px;align-items:center;padding:0 10px;border-bottom:1px solid var(--line);background:#0d1015}
+.toolbar button{height:29px;border:1px solid #343b46;background:#13171d;color:#919ba8;border-radius:7px;padding:0 12px;font-size:10px;font-weight:900}.toolbar button.active{background:#e7eaee;color:#111}
+.main{flex:1;display:grid;grid-template-columns:210px 1fr 255px;min-height:0}.sidebar{border-right:1px solid var(--line);padding:10px;background:#0c0f13;overflow:auto}
+.side-title{font-size:9px;color:#737d8a;font-weight:900;letter-spacing:1px;margin:10px 4px 7px}.side-btn{width:100%;text-align:left;border:0;border-radius:7px;background:transparent;color:#9ba5b2;padding:9px;font-size:10px;font-weight:800}.side-btn.active{background:#20252d;color:#fff;box-shadow:inset 3px 0 var(--red2)}
+.workspace{padding:10px;overflow:auto;padding-bottom:32px}.page{display:none}.page.active{display:block}.right{border-left:1px solid var(--line);padding:10px;background:#0c0f13;overflow:auto}
+.tele{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tele div{border:1px solid #2e3540;background:#11151a;border-radius:8px;padding:8px}.tele small{display:block;color:#788390;font-size:8px}.tele b{font-size:16px;display:block;margin-top:5px}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.hdr h2{font-size:16px;margin:0}.hdr p{font-size:10px;color:#87919e}
+.mapscroll{overflow:auto;border:1px solid #2f3640;border-radius:8px;padding:8px;background:#090b0e;max-height:520px}.mapwrap{display:flex;gap:5px;width:max-content}.axisY{display:grid;grid-template-rows:repeat(16,31px);gap:2px;width:47px}.axisY span,.axisX span{display:flex;align-items:center;justify-content:center;color:#85909d;font-size:8px}
+.grid{display:grid;grid-template-columns:repeat(16,48px);grid-template-rows:repeat(16,31px);gap:2px}.cell{border:1px solid #343c47;background:#14202a;color:#e7ebf0;font-weight:900;border-radius:3px;font-size:9px}.cell.sel{outline:2px solid #fff;z-index:2}
+.axisX{display:grid;grid-template-columns:repeat(16,48px);gap:2px;margin-left:52px;width:max-content}.editbar{display:flex;gap:8px;align-items:center;margin:9px 0}.editbar input{width:90px;background:#0d1014;border:1px solid #39414c;color:#fff;border-radius:7px;padding:8px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formbox{padding:13px}.formbox h3{font-size:12px;margin:0 0 12px}.setting{display:grid;grid-template-columns:150px 1fr 75px;gap:8px;align-items:center;margin:13px 0}.setting label{font-size:10px;color:#909aa7}.setting output{text-align:right;font-size:10px;font-weight:900}
+.io{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.iocard{padding:11px}.iocard h3{font-size:11px;margin:0 0 8px}.iocard p{font-size:9px;color:#818b98;margin:4px 0}
+.logcanvas{width:100%;height:320px;border:1px solid #313944;border-radius:9px;background:#0a0c0f}
+.statusline{position:fixed;left:210px;right:255px;bottom:0;height:24px;border-top:1px solid #2a3039;background:#0b0e12;color:#7f8996;font-size:9px;display:flex;align-items:center;padding:0 10px;justify-content:space-between}
+.vehicleCard{padding:13px;margin-bottom:10px}.vehicleCard h3{margin:0 0 8px;font-size:13px}.vehicleGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.vehicleGrid div{background:#0e1116;border:1px solid #303743;border-radius:7px;padding:8px}.vehicleGrid small{display:block;color:#7f8996;font-size:8px}.vehicleGrid b{display:block;margin-top:4px;font-size:12px}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo">VIRTUALECU TUNE</div><div class="project">Virtual calibration maps • connected to the local model</div><div class="live"><span class="badge"><span class="dot"></span><span id="conn">aguardando simulador</span></span></div></header>
+<div class="toolbar"><button class="active">PROJETO</button><button id="save">SALVAR</button><button id="apply">APLICAR TUDO</button><button id="restore">RESTAURAR</button><button id="record">● DATALOG</button></div>
+<div class="main">
+<aside class="sidebar">
+<div class="side-title">TEMPO REAL</div><button class="side-btn active" data-page="overview">Visão geral</button><button class="side-btn" data-page="logs">Datalog</button>
+<div class="side-title">MAPAS</div><button class="side-btn" data-page="fuel">Combustível 16×16</button><button class="side-btn" data-page="ignition">Ignição 16×16</button>
+<div class="side-title">ESTRATÉGIAS</div><button class="side-btn" data-page="strategies">Launch, tração e boost</button><button class="side-btn" data-page="protections">Proteções</button><button class="side-btn" data-page="io">Entradas e saídas</button>
+</aside>
+<main class="workspace">
+<section class="page active" id="pg-overview"><div class="hdr"><div><h2>Visão geral</h2><p>Perfil, telemetria e configuração ativa.</p></div></div><div class="vehicleCard panel" id="vehicleCard"></div><div class="formgrid"><div class="formbox panel"><h3>ESTADO DO MOTOR</h3><div id="engineSummary"></div></div><div class="formbox panel"><h3>CONFIGURAÇÃO ATIVA</h3><div id="configSummary"></div></div></div></section>
+<section class="page" id="pg-fuel"><div class="hdr"><div><h2>Mapa de combustível</h2><p>VE base virtual 16×16. Este mapa agora altera lambda e torque.</p></div></div><div class="editbar"><span>Célula:</span><input id="fuelValue" type="number" step=".5"><button class="btn" id="fuelApply">APLICAR</button><button class="btn ghost" id="fuelPlus">+2</button><button class="btn ghost" id="fuelMinus">−2</button><button class="btn red" id="fuelSend">ENVIAR MAPA</button></div><div class="mapscroll"><div class="mapwrap"><div class="axisY" id="fuelY"></div><div class="grid" id="fuelGrid"></div></div><div class="axisX" id="fuelX"></div></div></section>
+<section class="page" id="pg-ignition"><div class="hdr"><div><h2>Mapa de ignição</h2><p>Avanço base 16×16. Excesso de ponto produz knock virtual.</p></div></div><div class="editbar"><span>Célula:</span><input id="ignValue" type="number" step=".5"><button class="btn" id="ignApply">APLICAR</button><button class="btn ghost" id="ignPlus">+1°</button><button class="btn ghost" id="ignMinus">−1°</button><button class="btn red" id="ignSend">ENVIAR MAPA</button></div><div class="mapscroll"><div class="mapwrap"><div class="axisY" id="ignY"></div><div class="grid" id="ignGrid"></div></div><div class="axisX" id="ignX"></div></div></section>
+<section class="page" id="pg-strategies"><div class="hdr"><div><h2>Estratégias</h2><p>Launch, flat shift, tração e boost por marcha.</p></div></div><div class="formgrid">
+<div class="formbox panel"><h3>LAUNCH / FLAT SHIFT</h3><div class="setting"><label>RPM de launch</label><input id="launchRpm" type="range" min="2500" max="6500" step="100"><output id="launchRpmOut"></output></div><div class="setting"><label>Corte flat shift</label><input id="flatShiftCutMs" type="range" min="60" max="500" step="10"><output id="flatShiftCutMsOut"></output></div></div>
+<div class="formbox panel"><h3>CONTROLE DE TRAÇÃO</h3><div class="setting"><label>Patinação alvo</label><input id="tractionSlipTarget" type="range" min="2" max="25" step="1"><output id="tractionSlipTargetOut"></output></div><div class="setting"><label>Força da intervenção</label><input id="tractionStrength" type="range" min="0" max="100" step="1"><output id="tractionStrengthOut"></output></div></div>
+<div class="formbox panel" style="grid-column:1/-1"><h3>BOOST POR MARCHA</h3><div id="boostGears"></div></div>
+</div></section>
+<section class="page" id="pg-protections"><div class="hdr"><div><h2>Proteções</h2><p>Limites enviados ao simulador e ao módulo.</p></div></div><div class="formgrid"><div class="formbox panel"><h3>LIMITES</h3><div class="setting"><label>Limitador RPM</label><input id="rpmLimit" type="range" min="4500" max="9000" step="100"><output id="rpmLimitOut"></output></div><div class="setting"><label>Boost alvo</label><input id="boostTarget" type="range" min="0" max="2" step=".05"><output id="boostTargetOut"></output></div><div class="setting"><label>Ventoinha</label><input id="fanOn" type="range" min="70" max="110"><output id="fanOnOut"></output></div></div><div class="formbox panel"><h3>SEGURANÇA</h3><div class="setting"><label>Óleo mínimo</label><input id="oilMin" type="range" min=".5" max="3" step=".1"><output id="oilMinOut"></output></div><div class="setting"><label>Lambda alvo</label><input id="lambdaTarget" type="range" min=".72" max="1.05" step=".01"><output id="lambdaTargetOut"></output></div></div></div></section>
+<section class="page" id="pg-io"><div class="hdr"><div><h2>Entradas e saídas</h2><p>Interface virtual de simulação.</p></div></div><div class="io" id="ioGrid"></div></section>
+<section class="page" id="pg-logs"><div class="hdr"><div><h2>Datalog virtual</h2><p>RPM, TPS, boost, potência e patinação.</p></div></div><canvas id="chart" class="logcanvas" width="1000" height="320"></canvas></section>
+</main>
+<aside class="right"><div class="side-title">TELEMETRIA</div><div class="tele" id="telemetry"></div><div class="side-title">AJUSTES RÁPIDOS</div><div class="formbox panel"><div class="setting" style="grid-template-columns:90px 1fr 48px"><label>Combustível</label><input id="fuelTrim" type="range" min="-20" max="20" step="1"><output id="fuelTrimOut"></output></div><div class="setting" style="grid-template-columns:90px 1fr 48px"><label>Ignição</label><input id="timingTrim" type="range" min="-10" max="10" step=".5"><output id="timingTrimOut"></output></div></div></aside>
+</div>
+<div class="statusline"><span id="status">Pronto.</span><span>Modo virtual • mapas influenciam o modelo</span></div>
+<script src="pavi_bus.js"></script>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const rpmAxis=[800,1200,1600,2000,2500,3000,3500,4000,4500,5000,5500,6000,6500,7000,7500,8000];
+const loadAxis=[25,35,45,55,65,75,85,95,105,115,125,135,145,160,180,200];
+function makeFuel(){return loadAxis.map((k,y)=>rpmAxis.map((r,x)=>Math.round((43+x*2.15+y*2.65)*10)/10))}
+function makeIgn(){return loadAxis.map((k,y)=>rpmAxis.map((r,x)=>Math.round((34-x*.74-y*.82)*10)/10))}
+let telemetry={rpm:0,boost:0,tps:0,lambda:1,ect:25,oil:0,inj:0,timing:0,battery:12.5,gear:'N',speed:0,sync:true,engineOn:false,torqueNm:0,powerCv:0,slipPct:0,knock:0,mode:'STREET'};
+let profile=null;
+let config=Object.assign({rpmLimit:7000,boostTarget:.8,fanOn:92,oilMin:1.2,lambdaTarget:.88,fuelTrim:0,timingTrim:0,launchRpm:4300,flatShiftCutMs:180,tractionSlipTarget:8,tractionStrength:62,boostByGear:[.45,.62,.78,.90,1,1],rpmAxis,loadAxis,fuelMap:makeFuel(),ignMap:makeIgn()},JSON.parse(localStorage.getItem('pavi-tune-p03')||'{}'));
+if(!config.fuelMap)config.fuelMap=makeFuel();if(!config.ignMap)config.ignMap=makeIgn();
+let lastTelemetry=0,recording=true,logs=[],selected={fuel:[4,5],ignition:[4,5]};
+
+document.querySelectorAll('.side-btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.side-btn').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='pg-'+b.dataset.page))});
+function buildMap(kind,map){
+ const grid=$(kind==='fuel'?'fuelGrid':'ignGrid'),x=$(kind==='fuel'?'fuelX':'ignX'),y=$(kind==='fuel'?'fuelY':'ignY');grid.innerHTML='';x.innerHTML='';y.innerHTML='';
+ loadAxis.slice().reverse().forEach(v=>{const s=document.createElement('span');s.textContent=v;y.appendChild(s)});
+ rpmAxis.forEach(v=>{const s=document.createElement('span');s.textContent=v;x.appendChild(s)});
+ for(let ry=15;ry>=0;ry--)for(let rx=0;rx<16;rx++){const b=document.createElement('button');b.className='cell';b.textContent=map[ry][rx].toFixed(1);b.dataset.x=rx;b.dataset.y=ry;b.onclick=()=>selectCell(kind,rx,ry);grid.appendChild(b)}
+ updateSelection(kind);
+}
+function selectCell(kind,x,y){selected[kind]=[x,y];updateSelection(kind)}
+function updateSelection(kind){const grid=$(kind==='fuel'?'fuelGrid':'ignGrid'),[sx,sy]=selected[kind],map=kind==='fuel'?config.fuelMap:config.ignMap,input=$(kind==='fuel'?'fuelValue':'ignValue');[...grid.children].forEach(b=>b.classList.toggle('sel',Number(b.dataset.x)===sx&&Number(b.dataset.y)===sy));input.value=map[sy][sx].toFixed(1)}
+function editCell(kind,delta=null){const map=kind==='fuel'?config.fuelMap:config.ignMap,[x,y]=selected[kind],input=$(kind==='fuel'?'fuelValue':'ignValue');map[y][x]=delta===null?Number(input.value):Math.round((map[y][x]+delta)*10)/10;buildMap(kind,map);status(`${kind==='fuel'?'Combustível':'Ignição'}: ${rpmAxis[x]} rpm / ${loadAxis[y]} kPa alterado.`)}
+$('fuelApply').onclick=()=>editCell('fuel');$('fuelPlus').onclick=()=>editCell('fuel',2);$('fuelMinus').onclick=()=>editCell('fuel',-2);$('fuelSend').onclick=apply;
+$('ignApply').onclick=()=>editCell('ignition');$('ignPlus').onclick=()=>editCell('ignition',1);$('ignMinus').onclick=()=>editCell('ignition',-1);$('ignSend').onclick=apply;
+
+const controls=[
+ ['rpmLimit','rpmLimitOut','rpmLimit',v=>v+' rpm'],['boostTarget','boostTargetOut','boostTarget',v=>Number(v).toFixed(2)+' bar'],
+ ['fanOn','fanOnOut','fanOn',v=>v+' °C'],['oilMin','oilMinOut','oilMin',v=>Number(v).toFixed(1)+' bar'],['lambdaTarget','lambdaTargetOut','lambdaTarget',v=>Number(v).toFixed(2)+' λ'],
+ ['fuelTrim','fuelTrimOut','fuelTrim',v=>v+'%'],['timingTrim','timingTrimOut','timingTrim',v=>Number(v).toFixed(1)+'°'],
+ ['launchRpm','launchRpmOut','launchRpm',v=>v+' rpm'],['flatShiftCutMs','flatShiftCutMsOut','flatShiftCutMs',v=>v+' ms'],
+ ['tractionSlipTarget','tractionSlipTargetOut','tractionSlipTarget',v=>v+'%'],['tractionStrength','tractionStrengthOut','tractionStrength',v=>v+'%']
+];
+controls.forEach(([id,out,key,fmt])=>{$(id).value=config[key];$(out).textContent=fmt(config[key]);$(id).oninput=e=>{config[key]=Number(e.target.value);$(out).textContent=fmt(config[key]);renderSummaries()}});
+function buildBoostGears(){
+ $('boostGears').innerHTML='';
+ for(let i=0;i<6;i++){const d=document.createElement('div');d.className='setting';d.innerHTML=`<label>${i+1}ª marcha</label><input type="range" min=".20" max="1" step=".05" value="${config.boostByGear[i]??1}"><output>${Math.round((config.boostByGear[i]??1)*100)}%</output>`;const input=d.querySelector('input'),out=d.querySelector('output');input.oninput=e=>{config.boostByGear[i]=Number(e.target.value);out.textContent=Math.round(config.boostByGear[i]*100)+'%'};$('boostGears').appendChild(d)}
+}
+function apply(){PaviBus.publish('config.update',config);status('Mapas e configuração enviados ao laboratório virtual.')}
+$('apply').onclick=apply;$('save').onclick=()=>{localStorage.setItem('pavi-tune-p03',JSON.stringify(config));status('Configuração salva localmente.')};$('restore').onclick=()=>{localStorage.removeItem('pavi-tune-p03');location.reload()};
+$('record').onclick=()=>{recording=!recording;$('record').classList.toggle('active',recording);$('record').textContent=recording?'■ PARAR LOG':'● DATALOG';status(recording?'Datalog iniciado.':'Datalog interrompido.')};
+
+const teleDefs=[['RPM','rpm',v=>Math.round(v)],['Boost','boost',v=>Number(v).toFixed(2)],['TPS','tps',v=>Math.round(v)+'%'],['Lambda','lambda',v=>Number(v).toFixed(2)],['Torque','torqueNm',v=>Math.round(v)+' Nm'],['Potência','powerCv',v=>Math.round(v)+' cv'],['Patinação','slipPct',v=>Number(v).toFixed(1)+'%'],['Knock','knock',v=>Math.round(v*100)+'%'],['Óleo','oil',v=>Number(v).toFixed(1)],['Temp.','ect',v=>Math.round(v)+'°'],['Veloc.','speed',v=>Math.round(v)],['Marcha','gear',v=>v]];
+$('telemetry').innerHTML=teleDefs.map((d,i)=>`<div><small>${d[0]}</small><b id="t${i}">--</b></div>`).join('');
+const ioItems=[['AN1','TPS'],['AN2','Temp. motor'],['AN3','Temp. ar'],['AN4','Pressão óleo'],['AN5','Pressão combustível'],['AN6','Lambda externa'],['D1','Velocidade motriz'],['D2','Velocidade referência'],['D3','Embreagem'],['D4','Launch'],['INJ1–4','Sequencial'],['IGN1–4','Sequencial'],['AUX1','Bomba'],['AUX2','Ventoinha'],['AUX3','Boost'],['AUX4','VVT'],['AUX5','Livre'],['AUX6','Livre']];
+$('ioGrid').innerHTML=ioItems.map(x=>`<div class="iocard panel"><h3>${x[0]}</h3><p>${x[1]}</p><p style="color:var(--green)">● configurado</p></div>`).join('');
+
+function renderVehicle(){
+ if(!profile){$('vehicleCard').innerHTML='<h3>Nenhum perfil recebido</h3>';return}
+ $('vehicleCard').innerHTML=`<h3>${profile.name}</h3><div class="vehicleGrid"><div><small>MASSA</small><b>${profile.massKg} kg</b></div><div><small>MOTOR</small><b>${profile.displacementL.toFixed(1)} L • ${profile.cylinders} cil.</b></div><div><small>TRAÇÃO</small><b>${profile.drive}</b></div><div><small>ASPIRAÇÃO</small><b>${profile.aspiration}</b></div></div>`;
+}
+function renderSummaries(){
+ $('engineSummary').innerHTML=`<div class="setting"><label>Estado</label><span></span><output>${telemetry.engineOn?'FUNCIONANDO':'DESLIGADO'}</output></div><div class="setting"><label>Modo</label><span></span><output>${telemetry.mode}</output></div><div class="setting"><label>Sincronismo</label><span></span><output>${telemetry.sync?'OK':'FALHA'}</output></div><div class="setting"><label>Marcha</label><span></span><output>${telemetry.gear}</output></div>`;
+ $('configSummary').innerHTML=`<div class="setting"><label>Limitador</label><span></span><output>${config.rpmLimit} rpm</output></div><div class="setting"><label>Boost alvo</label><span></span><output>${config.boostTarget.toFixed(2)} bar</output></div><div class="setting"><label>Launch</label><span></span><output>${config.launchRpm} rpm</output></div><div class="setting"><label>Tração</label><span></span><output>${config.tractionSlipTarget}% alvo</output></div>`;
+}
+function render(){teleDefs.forEach((d,i)=>$('t'+i).textContent=d[2](telemetry[d[1]]));$('conn').textContent=Date.now()-lastTelemetry<1000?'simulador conectado':'aguardando simulador';renderVehicle();renderSummaries()}
+function status(msg){$('status').textContent=msg}
+function drawChart(){
+ const c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a0c0f';ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#242a32';for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(0,h*i/6);ctx.lineTo(w,h*i/6);ctx.stroke()}
+ const data=logs.slice(-220);if(data.length>1){const series=[['rpm','#ef3340',v=>h-v/config.rpmLimit*h],['tps','#31d17c',v=>h-v/100*h],['boost','#35a7ff',v=>h-(v+.5)/2.5*h],['powerCv','#ffb020',v=>h-v/500*h],['slipPct','#b57cff',v=>h-v/50*h]];series.forEach(([key,color,yf])=>{ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();data.forEach((d,i)=>{const x=i/(data.length-1)*w,y=yf(d[key]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()})}
+ requestAnimationFrame(drawChart);
+}
+PaviBus.subscribe(m=>{
+ if(m.type==='telemetry'){telemetry={...telemetry,...m.payload};if(m.payload.profile)profile=m.payload.profile;lastTelemetry=Date.now();if(recording){logs.push({...telemetry,t:Date.now()});if(logs.length>1400)logs.shift()}render()}
+ if(m.type==='vehicle.profile'){profile=m.payload.profile;render()}
+ if(m.type==='config.update'){config={...config,...m.payload};controls.forEach(([id,out,key,fmt])=>{if($(id)){ $(id).value=config[key];$(out).textContent=fmt(config[key])}});buildBoostGears();buildMap('fuel',config.fuelMap);buildMap('ignition',config.ignMap);render()}
+ if(m.type==='state.request')PaviBus.publish('config.update',config)
+});
+buildMap('fuel',config.fuelMap);buildMap('ignition',config.ignMap);buildBoostGears();render();PaviBus.publish('config.update',config);PaviBus.requestState();requestAnimationFrame(drawChart);
+})();
+</script>
+</body>
+</html>
+

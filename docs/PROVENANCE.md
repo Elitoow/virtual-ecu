@@ -1,0 +1,11 @@
+# Provenance and public scope
+
+The owner reports that the historical VirtualECU project was developed predominantly by Codex under the owner's direction. The available recovery material does not provide a complete source-control history or line-by-line attribution. This release records that statement and the inspected scope; it does not claim certainty about the origin of every line. AI-generated material may still implicate third-party rights.
+
+The recovered historical project name was **PAVI Virtual ECU Lab**. The public identity is **VirtualECU**, within PAVI Lab.
+
+The final candidate is derived from the audited Phase 01-C.02 public candidate. It excludes the historical audio-dataset bridge and downloader, dataset contents, downloaded recordings, sample-bank catalog/downloader, uncleared audio assets, and other excluded historical material. It retains procedural Web Audio code and the locally included SVG favicon.
+
+No source Git history was added or reconstructed. The initial public commit records the actual publication preparation only.
+
+The owner expressly authorized MIT for the reviewed candidate. This license covers only the candidate material for which redistribution was reviewed; it does not grant rights to excluded third-party materials or names/marks. Playwright is a development-only dependency resolved through the lockfile and is not bundled into the runtime site.
