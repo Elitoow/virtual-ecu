@@ -1,6 +1,6 @@
 # Publication record
 
-- Public identity: VirtualECU, PAVI Lab.
+- Public identity: VirtualECU by Elito Pavi / Beyond Systems.
 - Repository: `Elitoow/virtual-ecu`, public, default branch `main`.
 - Release: `v0.1.0-experimental` (pre-release).
 - License: MIT, as authorized by the owner for the reviewed candidate material.

@@ -2,7 +2,7 @@
 
 **Interactive virtual ECU laboratory featuring engine simulation, live telemetry, fuel and ignition mapping, and procedural engine audio.**
 
-VirtualECU is an experimental browser-based project in the **PAVI Lab** ecosystem. It provides an illustrative engine model, virtual sensor and actuator outputs, telemetry, calibration-map editing, and optional procedural sound.
+VirtualECU is an experimental browser project in the **Beyond Systems** portfolio. It includes an illustrative engine model, virtual sensor and actuator outputs, telemetry, calibration-map editing, and optional procedural sound.
 
 > This is an experimental software simulator. It is not a real ECU or validated automotive firmware. It has not been validated on a physical engine, vehicle, test bench, or dynamometer. Its physical model is simplified.
 

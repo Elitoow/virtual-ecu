@@ -1,11 +1,11 @@
 {
   "name": "VirtualECU",
-  "publisher": "PAVI Lab",
+  "publisher": "Elito Pavi (Beyond Systems)",
   "version": "0.1.0-experimental",
   "profiles": ["hatch16na", "ap18turbo", "saveiro16td", "lancer20tawd", "coupe20trwd", "track10t"],
   "features": ["virtual_engine_model", "virtual_telemetry", "fuel_and_ignition_maps_16x16", "local_configuration_storage", "procedural_web_audio"],
   "runtime_dependencies": "none; Python standard library is used only by the optional local static-file server",
   "audio_assets": "none",
   "hardware_access": false,
-  "status": "experimental candidate; publication and license pending owner review"
+  "status": "experimental public candidate; see docs/PROVENANCE.md for publication and license scope"
 }

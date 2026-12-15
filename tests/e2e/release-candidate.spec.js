@@ -8,12 +8,12 @@ test('public candidate uses VirtualECU identity and excludes optional dataset/au
     if (!req.url().startsWith('http://127.0.0.1:')) external.push(req.url());
   });
   await page.goto('./', { waitUntil: 'networkidle' });
-  expect(await page.title()).toBe('VirtualECU | PAVI Lab');
+  expect(await page.title()).toBe('VirtualECU | Beyond Systems');
   await expect(page.locator('a[href="lab.html"]')).toHaveCount(1);
 
   await page.goto('lab.html', { waitUntil: 'networkidle' });
-  expect(await page.title()).toBe('VirtualECU | PAVI Lab');
-  expect(await page.locator('body').innerText()).toMatch(/PAVI Lab/i);
+  expect(await page.title()).toBe('VirtualECU | Beyond Systems');
+  expect(await page.locator('body').innerText()).toMatch(/Beyond Systems/i);
   expect(await page.locator('body').innerText()).not.toMatch(/P0\.3|P0\.5|Pavi Tune|HF Dataset|Audio Bank/i);
 
   const simulator = page.frames().find(frame => frame.url().includes('simulator.html'));
