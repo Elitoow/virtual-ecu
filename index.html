@@ -1,36 +1,116 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0d10">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <title>VirtualECU | Beyond Systems</title>
+  <title>VirtualECU — Engine &amp; Calibration Simulation</title>
   <link rel="stylesheet" href="common.css">
   <style>
-    body{min-height:100vh;padding:24px;background:radial-gradient(circle at 50% 0,#20262f,#07080a 52%)}
-    main{max-width:1080px;margin:32px auto}.hero{padding:34px;border:1px solid var(--line);border-radius:16px;background:#0e1116}
-    h1{font-size:clamp(30px,5vw,56px);margin:0 0 8px}h1 span{color:var(--red2)}.tag{color:var(--muted);letter-spacing:2px;font-size:12px}
-    p{color:#aeb6c1;line-height:1.6}.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}.card{padding:18px;border:1px solid var(--line);border-radius:12px;background:#0e1116}.notice{margin-top:14px;border-left:4px solid var(--amber);padding:14px;background:#17150f;color:#e4d5ae}
+    body {
+      min-height: 100vh;
+      padding: clamp(20px, 4vw, 48px);
+      background: #0b0d10;
+      color: #eef2f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 1080px; margin: 0 auto; }
+    .hero {
+      padding: clamp(24px, 4vw, 40px);
+      border: 1px solid #262e3a;
+      border-radius: 6px;
+      background: #13171d;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin: 0 0 12px;
+    }
+    h1 span { color: #ef3340; }
+    p { color: #94a3b8; line-height: 1.6; margin: 0; max-width: 62ch; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .links .btn {
+      text-decoration: none;
+      border-radius: 5px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      background: #1a2028;
+      border: 1px solid #353f4e;
+      color: #eef2f6;
+      background-image: none;
+    }
+    .links .btn:first-child {
+      background: #ef3340;
+      border-color: #ef3340;
+      color: #ffffff;
+    }
+    .ledger { display: grid; gap: 10px; margin-top: 16px; }
+    .ledger-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 0.55fr) minmax(0, 1.45fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 20px;
+      border: 1px solid #262e3a;
+      border-radius: 6px;
+      background: #13171d;
+    }
+    .ledger-row h2 { margin: 0; font-size: 16px; }
+    .ledger-row a {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .ledger-row a:hover { color: #ef3340; }
+    .notice {
+      margin-top: 16px;
+      border: 1px solid #594418;
+      border-radius: 6px;
+      padding: 14px 16px;
+      background: #17150f;
+      color: #e4d5ae;
+      font-size: 13px;
+    }
+    @media (max-width: 720px) {
+      .ledger-row { grid-template-columns: 1fr; gap: 6px; }
+    }
   </style>
 </head>
 <body>
   <main>
     <section class="hero">
-      <div class="tag">BEYOND SYSTEMS • ENGINE CONTROL SIMULATION</div>
       <h1>Virtual<span>ECU</span></h1>
-      <p>A browser-based virtual engine and ECU-interface experiment. Explore a local simulation, virtual telemetry and calibration-map editing.</p>
+      <p>Browser-based virtual engine and ECU-interface experiment. Explore local simulation, virtual telemetry, and fuel/ignition calibration-map editing.</p>
       <div class="links">
         <a class="btn" href="lab.html">Open integrated lab</a>
-        <a class="btn ghost" href="simulator.html">Open simulator</a>
-        <a class="btn ghost" href="tune.html">Open Tune editor</a>
+        <a class="btn" href="simulator.html">Open simulator</a>
+        <a class="btn" href="tune.html">Open Tune editor</a>
       </div>
     </section>
-    <section class="cards">
-      <article class="card"><h2>Virtual model</h2><p>Six configurable vehicle profiles and browser-generated RPM, load and sensor telemetry.</p></article>
-      <article class="card"><h2>Calibration UI</h2><p>Fuel and ignition tables, configuration controls and a live virtual datalog chart.</p></article>
-      <article class="card"><h2>Procedural audio</h2><p>Optional Web Audio synthesis generated locally by the application. No audio dataset is required.</p></article>
+
+    <section class="ledger" aria-label="Simulation modules">
+      <div class="ledger-row">
+        <h2>Virtual model</h2>
+        <p>Six configurable vehicle profiles with browser-generated RPM, load, and sensor telemetry.</p>
+        <a href="simulator.html">Simulator</a>
+      </div>
+      <div class="ledger-row">
+        <h2>Calibration UI</h2>
+        <p>Fuel and ignition tables, configuration controls, and a live virtual datalog chart.</p>
+        <a href="tune.html">Tune editor</a>
+      </div>
+      <div class="ledger-row">
+        <h2>Procedural audio</h2>
+        <p>Optional Web Audio synthesis generated locally by the application without external audio datasets.</p>
+        <a href="lab.html">Integrated lab</a>
+      </div>
     </section>
-    <aside class="notice"><strong>Experimental model.</strong> It is not ECU firmware and has not been validated against a real engine, vehicle or dynamometer. Do not connect hardware.</aside>
+
+    <aside class="notice"><strong>Experimental model.</strong> It is not ECU firmware and has not been validated against a real engine, vehicle, or dynamometer. Do not connect hardware.</aside>
   </main>
 </body>
 </html>

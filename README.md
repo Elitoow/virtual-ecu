@@ -1,5 +1,9 @@
 # VirtualECU
 
+> **Live demo:** [https://elitoow.github.io/virtual-ecu/](https://elitoow.github.io/virtual-ecu/)
+
+![VirtualECU Interface](docs/virtual-ecu-desktop.png)
+
 **Interactive virtual ECU laboratory featuring engine simulation, live telemetry, fuel and ignition mapping, and procedural engine audio.**
 
 VirtualECU is an experimental browser project in the **Beyond Systems** portfolio. It includes an illustrative engine model, virtual sensor and actuator outputs, telemetry, calibration-map editing, and optional procedural sound.
