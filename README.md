@@ -72,6 +72,14 @@ The owner reports that the historical project was developed predominantly by Cod
 
 The MIT license applies to the candidate material whose redistribution was reviewed and authorized by the owner; it does not grant rights to excluded third-party materials.
 
+## Project History
+
+- **Public release:** repository created 2026-11-30.
+- **Lineage:** The public project derives from the recovered PAVI Virtual ECU Lab (reported from July 2026, date not verified). No source Git history exists for it.
+- **Last verified push:** 2026-12-16. Status: experimental.
+- **Development and AI assistance:** Most code was generated with AI coding assistants (including Codex, ChatGPT and Claude) under the owner's direction; some parts were written by the owner. Line-by-line authorship is not claimed. Owner's contribution: requirements, technical direction, domain knowledge, testing, quality evaluation, integration and decisions.
+- **Limits:** Experimental; limitations and negative results are kept in the docs.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
